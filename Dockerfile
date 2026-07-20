@@ -13,6 +13,7 @@ COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
 COPY app/ app/
+COPY .streamlit/ .streamlit/
 COPY scripts/ scripts/
 COPY models/mpnet-game/ models/mpnet-game/
 COPY data/steam_games.csv data/steam_games.csv
@@ -23,4 +24,5 @@ RUN python scripts/build_index.py
 
 EXPOSE 8501
 CMD ["streamlit", "run", "app/streamlit_app.py", \
-     "--server.address=0.0.0.0", "--server.port=8501"]
+     "--server.address=0.0.0.0", "--server.port=8501", \
+     "--server.fileWatcherType=none"]

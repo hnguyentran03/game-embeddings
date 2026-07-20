@@ -1,14 +1,16 @@
 import streamlit as st
 import streamlit.components.v1 as components
 
+import ui
 from core.explain import explain_profile, explain_query
 from core.model import get_model
 from core.search import rank_games
 
-st.set_page_config(page_title="Explain a Match", page_icon="🔍", layout="wide")
-st.title("🔍 Explain a Match")
-st.caption("LIME shows which words drove the similarity between your query "
-           "and a game.")
+ui.setup("Game-space — Explain", ":material/travel_explore:")
+ui.hero("ATTRIBUTION · LIME",
+        "Why did it match?",
+        "LIME perturbs the text and measures how the similarity moves — "
+        "showing which words carried the match.")
 
 try:
     model = get_model()
@@ -19,7 +21,8 @@ except Exception:
 
 query = st.text_input("Query", value=st.session_state.get("last_query", ""))
 if not query.strip():
-    st.info("Type a query, then pick one of its matches to explain.")
+    ui.empty_state("AWAITING QUERY",
+                   "Type a query, then pick one of its matches to explain.")
     st.stop()
 
 try:
@@ -28,22 +31,27 @@ except Exception:
     st.error("Search index not found. Rebuild the Docker image to regenerate "
              "`data/chroma` (or run `python scripts/build_index.py` locally).")
     st.stop()
-title = st.selectbox("Game to explain", results["Title"])
 
-direction = st.radio("What to explain", [
+col_game, col_dir = st.columns([2, 2])
+title = col_game.selectbox("Game to explain", results["Title"])
+direction = col_dir.radio("What to explain", [
     "Which words of my query mattered",
     "Which words of the game profile mattered",
 ])
 
-if st.button("Explain", type="primary"):
-    profile = results.set_index("Title").loc[title, "profile"]
+match = results.set_index("Title").loc[title]
+ui.panel_label(f"SELECTED MATCH · COS {match['Similarity']:.3f}")
+st.markdown(ui.ruler(match["Similarity"]), unsafe_allow_html=True)
+
+if st.button("Explain this match", type="primary"):
     with st.spinner("Running LIME — this takes around 30 seconds..."):
         try:
             if direction == "Which words of my query mattered":
-                explanation = explain_query(model, query, profile)
+                explanation = explain_query(model, query, match["profile"])
             else:
-                explanation = explain_profile(model, query, profile)
+                explanation = explain_profile(model, query, match["profile"])
         except Exception as error:
             st.warning(f"LIME failed: {error}")
             st.stop()
+    ui.panel_label("LIME REPORT")
     components.html(explanation.as_html(), height=600, scrolling=True)

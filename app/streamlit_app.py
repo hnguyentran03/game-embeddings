@@ -1,11 +1,14 @@
 import streamlit as st
 
+import ui
 from core.model import get_model
 from core.search import rank_games
 
-st.set_page_config(page_title="Steam Game Search", page_icon="🎮", layout="wide")
-st.title("🎮 Steam Game Search")
-st.caption("Semantic search over Steam games with a fine-tuned sentence transformer.")
+ui.setup("Game-space — Search", ":material/search:")
+ui.hero("SEMANTIC SEARCH · MPNET-BASE-V2 · FINE-TUNED",
+        "Search games by meaning.",
+        "Describe mechanics, mood, or setting in your own words — the index "
+        "answers with the closest games in embedding space.")
 
 try:
     model = get_model()
@@ -14,12 +17,27 @@ except Exception:
              "with the fine-tuned model included.")
     st.stop()
 
-query = st.text_input("Describe the game you're looking for",
-                      placeholder="e.g. tactical shooter")
-n_results = st.slider("Number of results", 1, 20, 5)
+EXAMPLES = ["cozy farming sim", "tactical squad shooter",
+            "story-rich space horror"]
+
+
+def _use_example():
+    if st.session_state["example"]:
+        st.session_state["query"] = st.session_state["example"]
+
+
+col_query, col_n = st.columns([4, 1])
+query = col_query.text_input("Describe a game", key="query",
+                             placeholder="e.g. tactical shooter with slow, "
+                                         "deliberate gunfights")
+n_results = col_n.slider("Results", 1, 20, 5)
+st.pills("Examples", EXAMPLES, key="example", on_change=_use_example,
+         label_visibility="collapsed")
 
 if not query.strip():
-    st.info("Type a query above to search.")
+    ui.empty_state("AWAITING QUERY",
+                   "Describe a game to start searching, or pick an example "
+                   "above.")
     st.stop()
 
 try:
@@ -32,10 +50,8 @@ except Exception:
 
 st.session_state["last_query"] = query
 
-for _, row in results.iterrows():
-    with st.container(border=True):
-        st.subheader(row["Title"])
-        st.progress(max(0.0, min(1.0, row["Similarity"])),
-                    text=f"Similarity: {row['Similarity']:.3f}")
-        snippet = row["profile"][:300]
-        st.write(snippet + ("..." if len(row["profile"]) > 300 else ""))
+ui.panel_label(f"MATCHES · TOP {len(results)} · COSINE SIMILARITY")
+for i, row in results.iterrows():
+    snippet = row["profile"][:300]
+    ui.result_card(i + 1, row["Title"], row["Similarity"],
+                   snippet + ("..." if len(row["profile"]) > 300 else ""))
