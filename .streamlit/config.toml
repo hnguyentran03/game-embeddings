@@ -1,3 +1,10 @@
+[server]
+# The file watcher walks every imported module, which forces transformers'
+# lazy image-processor submodules to import torchvision (absent, and unused
+# by a text model) and floods the logs with caught ModuleNotFoundErrors.
+# Redeploys happen via git push, so hot-reload isn't needed here anyway.
+fileWatcherType = "none"
+
 [theme]
 base = "light"
 primaryColor = "#2E5BFF"
