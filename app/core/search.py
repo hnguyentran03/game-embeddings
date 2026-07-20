@@ -22,4 +22,4 @@ def rank_games(query: str, model, n_results: int = 5,
         "Title": result["ids"][0],
         "Similarity": [1 - d for d in result["distances"][0]],
         "profile": result["documents"][0],
-    })
+    }).sort_values("Similarity", ascending=False).reset_index(drop=True)

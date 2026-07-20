@@ -28,5 +28,6 @@ python scripts/build_index.py          # one-time, INDEX_SIZE=1000 default
 streamlit run app/streamlit_app.py
 ```
 
-Requires `models/mpnet-game` (saved by the notebook) and
-`data/steam_games.csv`.
+Requires the fine-tuned model at `models/mpnet-game` (produced by the notebook's
+fine-tuning section — note the `model.save(...)` cell is commented out and must be
+run) and `data/steam_games.csv`.

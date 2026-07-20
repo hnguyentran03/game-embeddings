@@ -10,14 +10,24 @@ st.title("🔍 Explain a Match")
 st.caption("LIME shows which words drove the similarity between your query "
            "and a game.")
 
-model = get_model()
+try:
+    model = get_model()
+except Exception:
+    st.error("Model not found at `models/mpnet-game`. Rebuild the Docker image "
+             "with the fine-tuned model included.")
+    st.stop()
 
 query = st.text_input("Query", value=st.session_state.get("last_query", ""))
 if not query.strip():
     st.info("Type a query, then pick one of its matches to explain.")
     st.stop()
 
-results = rank_games(query, model, n_results=5)
+try:
+    results = rank_games(query, model, n_results=5)
+except Exception:
+    st.error("Search index not found. Rebuild the Docker image to regenerate "
+             "`data/chroma` (or run `python scripts/build_index.py` locally).")
+    st.stop()
 title = st.selectbox("Game to explain", results["Title"])
 
 direction = st.radio("What to explain", [
