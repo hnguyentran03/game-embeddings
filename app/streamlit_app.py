@@ -12,9 +12,10 @@ ui.hero("SEMANTIC SEARCH · MPNET-BASE-V2 · FINE-TUNED",
 
 try:
     model = get_model()
-except Exception:
-    st.error("Model not found at `models/mpnet-game`. Rebuild the Docker image "
-             "with the fine-tuned model included.")
+except Exception as e:
+    st.error("Could not load the embedding model. Set `MODEL_PATH` to a local "
+             "path or Hugging Face repo, or bake the model into the image.")
+    st.exception(e)
     st.stop()
 
 EXAMPLES = ["cozy farming sim", "tactical squad shooter",
