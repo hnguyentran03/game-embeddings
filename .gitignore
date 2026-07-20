@@ -1,5 +1,7 @@
 models/
-data/
+data/*
+!data/chroma/
+!data/artifacts/
 docs/
 __pycache__/
 *.pyc

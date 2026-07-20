@@ -1,3 +1,8 @@
+# CPU-only torch on Linux (Streamlit Community Cloud); the default PyPI wheel
+# bundles CUDA and exceeds the platform's storage limit.
+--extra-index-url https://download.pytorch.org/whl/cpu
+torch==2.9.1+cpu; sys_platform == "linux"
+
 streamlit>=1.37
 sentence-transformers>=3.0
 chromadb>=0.5
