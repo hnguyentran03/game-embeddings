@@ -39,7 +39,7 @@ def create_profile(game):
 def load_games(csv_path: str) -> pd.DataFrame:
     df = pd.read_csv(csv_path)
     df = df.dropna(subset=["Title"]).drop_duplicates("Title").reset_index(drop=True)
-    df["Game Description"] = df["Game Description"].astype(str)
+    df["Game Description"] = df["Game Description"].fillna("").astype(str)
     df["Popular Tags"] = df["Popular Tags"].fillna("[]").apply(literal_eval)
     df["Game Features"] = df["Game Features"].fillna("[]").apply(literal_eval)
     df["tags_text"] = df["Popular Tags"].apply(lambda t: ", ".join(deacronym(t)))

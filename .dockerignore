@@ -1,0 +1,11 @@
+.git
+.gitignore
+data/chroma
+data/artifacts
+models/mpnet-base
+steam_desc.ipynb
+docs
+tests
+conftest.py
+**/__pycache__
+.DS_Store

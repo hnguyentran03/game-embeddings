@@ -5,3 +5,28 @@ The model is also fine tuned on a variety of generated queries to be able to sea
 
 The dataset is taken from: https://www.kaggle.com/datasets/nikatomashvili/steam-games-dataset
 Put the data into a `data/steam_games.csv` folder.
+
+## Running the app
+
+A Streamlit app (search / explain / visualize) lives in `app/`.
+
+### Docker
+
+```
+docker build -t game-search .
+docker run -p 8501:8501 game-search
+```
+
+Then open http://localhost:8501. Index size is baked at build time:
+`docker build --build-arg INDEX_SIZE=5000 -t game-search .`
+
+### Local
+
+```
+pip install -r requirements.txt
+python scripts/build_index.py          # one-time, INDEX_SIZE=1000 default
+streamlit run app/streamlit_app.py
+```
+
+Requires `models/mpnet-game` (saved by the notebook) and
+`data/steam_games.csv`.
