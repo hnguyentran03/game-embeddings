@@ -1,4 +1,4 @@
-from core.search import rank_games
+from core.search import list_all_games, rank_games
 
 
 def test_rank_games_returns_k_sorted_results(tiny_index, model):
@@ -12,3 +12,11 @@ def test_rank_games_returns_k_sorted_results(tiny_index, model):
 def test_rank_games_profiles_are_documents(tiny_index, model):
     results = rank_games("farm", model, n_results=1, data_dir=tiny_index)
     assert "Tags:" in results.loc[0, "profile"]
+
+
+def test_list_all_games_returns_every_indexed_game(tiny_index):
+    games = list_all_games(data_dir=tiny_index)
+    assert list(games.columns) == ["Title", "profile"]
+    assert len(games) == 20
+    assert games["Title"].is_monotonic_increasing
+    assert games["profile"].str.contains("Tags:").all()

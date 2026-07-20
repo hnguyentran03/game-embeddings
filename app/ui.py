@@ -234,6 +234,8 @@ def setup(page_title: str, icon: str):
                      icon=":material/travel_explore:")
         st.page_link("pages/2_Visualize.py", label="Visualize",
                      icon=":material/scatter_plot:")
+        st.page_link("pages/3_Catalog.py", label="Catalog",
+                     icon=":material/list:")
         st.markdown(
             '<div class="gs-side-note">MODEL&nbsp; mpnet-base-v2 · fine-tuned'
             "<br>INDEX&nbsp; ChromaDB · cosine"

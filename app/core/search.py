@@ -11,6 +11,14 @@ def get_collection(data_dir: str = "data"):
     return client.get_collection("games")
 
 
+@st.cache_data
+def list_all_games(data_dir: str = "data") -> pd.DataFrame:
+    result = get_collection(data_dir).get(include=["documents"])
+    return (pd.DataFrame({"Title": result["ids"],
+                          "profile": result["documents"]})
+            .sort_values("Title").reset_index(drop=True))
+
+
 def rank_games(query: str, model, n_results: int = 5,
                data_dir: str = "data") -> pd.DataFrame:
     collection = get_collection(data_dir)
